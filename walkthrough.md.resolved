@@ -1,0 +1,42 @@
+# Walkthrough: Aplikasi Optimasi Portofolio Swing Trading (Metode SAW)
+
+Aplikasi SPK pemilihan emiten saham untuk Swing Trading telah berhasil dikembangkan sesuai dengan blueprint yang disetujui. Aplikasi ini tidak menggunakan API eksternal dan berjalan sepenuhnya dengan data simulasi yang dibuat secara dinamis menggunakan Pandas dan NumPy, lalu divisualisasikan melalui Streamlit.
+
+## Perubahan yang Dilakukan
+
+Proyek ini terdiri dari 3 script utama dan 1 dataset:
+
+1. **[NEW] `generate_data.py`**
+   - Berfungsi menghasilkan *dummy dataset* secara acak (terkontrol dengan `np.random.seed`) untuk 25 emiten saham ternama di IHSG (misal: BBCA, BBRI, BRIS, dll).
+   - Men-generate indikator kriteria: **RSI**, **ATR**, **Volume % Change**, **PBV**, dan **NPM** sesuai parameter yang masuk akal (misal, RSI antara 20-80).
+   - Men-generate simulasi harga referensi untuk 3 minggu ke depan (`Price_After_3_Weeks`) guna keperluan pengujian *backtest*.
+2. **[NEW] `saw_engine.py`**
+   - Memisahkan logika perhitungan *Decision Support System* agar modular dan bersih.
+   - Fitur Normalisasi Matriks untuk Kriteria Benefit dan Cost.
+   - Fitur Pembobotan yang menghasilkan skor akhir preferensi ($V$).
+   - Fitur `generate_trading_plan` yang otomatis mengalkulasi batas rekomendasi (Top 3 = BUY), Target Profit (12%), dan Stop Loss (5%) dari harga *entry*.
+   - Fitur `run_backtest` untuk membandingkan profit rata-rata Top 5 emiten rekomendasi terhadap target performa (min. 5% profit).
+3. **[NEW] `app.py`**
+   - Menjadi *entry point* untuk Graphical User Interface berbasis Web (Streamlit).
+   - Menggunakan *sidebar* interaktif untuk penyesuaian bobot (W) kriteria saham.
+   - Terdiri dari 3 *Tab* fungsional:
+     - **Tab 1: Data Preview** (Melihat raw data 25 saham).
+     - **Tab 2: Analysis & Trading Plan** (Melihat hasil normalisasi dan matriks keputusan, lengkap dengan *ranking* dan rekomendasi *Actionable*).
+     - **Tab 3: Trading View & Backtest** (Grafik garis visualisasi prediksi pergerakan harga 1 emiten terbaik selama 3 minggu terakhir dengan *Matplotlib*, serta verifikasi validasi algoritma menggunakan data *Out-of-Sample*).
+4. **[NEW] `saham_data.csv`**
+   - File dataset statis (dihasilkan melalui *generate_data.py*) yang otomatis dibaca oleh `app.py`.
+
+## Status Pengujian (Verifikasi)
+
+- Script `generate_data.py` berhasil di-eksekusi, memproduksi file `saham_data.csv` berisi ke-25 emiten beserta nilai yang diacak secara matematis.
+- Seluruh modul pada `saw_engine.py` berhasil dimuat dengan baik ke dalam Streamlit.
+- Desain antarmuka telah mengadopsi standar CSS kustom yang menampilkan metrik (*cards*) secara profesional dengan skema warna yang elegan.
+
+## Cara Menjalankan Aplikasi
+
+> [!TIP]
+> Untuk melihat hasil pekerjaan ini, Anda cukup membuka terminal/CMD, arahkan ke direktori proyek (`c:\Users\LENOVO\Downloads\Proyek SCPK`), lalu jalankan perintah:
+> ```bash
+> streamlit run app.py
+> ```
+> Aplikasi secara otomatis akan terbuka di browser *default* Anda pada `http://localhost:8501`.
